@@ -46,6 +46,39 @@ describe('alteração e inativação de usuários', () => {
     expect(invalid.status).toBe(400);
   });
 
+  it('recusa a alteração sem nenhum campo e não mexe na conta', async () => {
+    const ctx = await setup();
+    const user = await createUser({ name: 'Maria Souza', email: 'maria@example.test' });
+    await createMembership({
+      userId: user.id,
+      organizationId: ctx.organization.id,
+      role: 'CONSULTOR',
+    });
+
+    const vazio = await request(createApp())
+      .put(`/users/${user.id}`)
+      .set('Authorization', ctx.authorization)
+      .send({});
+    const chaveDesconhecida = await request(createApp())
+      .put(`/users/${user.id}`)
+      .set('Authorization', ctx.authorization)
+      .send({ nome: 'Outro nome' });
+
+    expect(vazio.status).toBe(400);
+    expect(vazio.body).toEqual({
+      erro: 'Dados inválidos',
+      campos: { requisicao: 'Informe ao menos um campo para alterar' },
+    });
+    // Com uma chave desconhecida, a resposta continua apontando a chave, e nao a falta de campo.
+    expect(chaveDesconhecida.status).toBe(400);
+    expect(chaveDesconhecida.body).toEqual({
+      erro: 'Dados inválidos',
+      campos: { requisicao: 'Chave inválida: "nome"' },
+    });
+    const salvo = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(salvo).toMatchObject({ name: 'Maria Souza', email: 'maria@example.test', active: true });
+  });
+
   it('inativa a conta preservando vínculo e histórico e bloqueia login e sessão existente', async () => {
     const ctx = await setup();
     const password = 'senha-segura';

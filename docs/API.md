@@ -306,7 +306,7 @@ faz o mesmo cadastro, com as mesmas exigências, e devolve o usuário dentro de 
 ### `PUT /usuarios/{id}`
 
 Exige autenticação e papel `TESOUREIRO`. Aceita os mesmos campos de `POST /usuarios`, todos
-opcionais.
+opcionais, e pelo menos um deles.
 
 A conta é única no sistema, mas o tesoureiro responde só pela própria organização. Por isso:
 
@@ -320,7 +320,7 @@ Sucesso `200` devolve o usuário atualizado sem o hash da senha.
 
 Erros:
 
-- `400`: ID ou dados inválidos, ou e-mail já cadastrado;
+- `400`: ID ou dados inválidos, corpo vazio, ou e-mail já cadastrado;
 - `401`: autenticação ausente ou inválida;
 - `403`: papel sem permissão, senha de outro usuário, ou conta de quem participa de outra
   organização;

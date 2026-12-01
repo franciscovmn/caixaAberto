@@ -213,10 +213,15 @@ describe('alteração de conta de quem participa de outra organização', () => 
       organizationId: tesoureiro.organization.id,
       role: 'CONSULTOR',
     });
+    const soDaqui = await criarMembro('CONSULTOR', tesoureiro.organization.id);
 
+    // O corpo vazio e recusado igual para os dois, entao a resposta nao diz quem tem outro vinculo.
     const response = await alterar(colega.user.id, tesoureiro.authorization, {});
+    const semOutroVinculo = await alterar(soDaqui.user.id, tesoureiro.authorization, {});
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(semOutroVinculo.body);
+    expect(semOutroVinculo.status).toBe(400);
     expect(await lerConta(colega.user.id)).toMatchObject({
       name: colega.user.name,
       email: colega.user.email,

@@ -28,6 +28,8 @@ const listUsersQuerySchema = z
   })
   .strict();
 
+// Corpo vazio era aceito e respondia 200 sem mudar nada. A exigencia de algum campo so roda sem
+// outro erro, como nas demais rotas de alteracao, para nao esconder a mensagem da chave desconhecida.
 const updateUserSchema = z
   .object({
     name: z.string().trim().min(1).max(150).optional(),
@@ -35,7 +37,11 @@ const updateUserSchema = z
     password: z.string().min(8).max(72).optional(),
     active: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, {
+    error: 'Informe ao menos um campo para alterar',
+    when: (payload) => payload.issues.length === 0,
+  });
 
 // Quem inativa a propria conta nao consegue mais entrar para desfazer, e se atuar em duas
 // organizacoes nenhum tesoureiro pode reativa-la.
