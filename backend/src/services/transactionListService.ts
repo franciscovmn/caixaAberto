@@ -81,6 +81,10 @@ function csvTextField(value: string): string {
   return csvField(safeValue);
 }
 
+// Colunas de texto livre (descricao, categoria, origem e destinatario): passam pela
+// protecao contra formulas de planilha.
+const TEXT_COLUMNS = new Set([2, 4, 10, 11]);
+
 export async function exportTransactionsCsv(
   organizationId: bigint,
   filters: Omit<TransactionListQuery, 'page' | 'pageSize'>,
@@ -100,6 +104,8 @@ export async function exportTransactionsCsv(
     'status',
     'usuario_id',
     'possui_comprovante',
+    'origem',
+    'destinatario',
   ];
   const lines = rows.map((row) => [
     row.id.toString(),
@@ -112,13 +118,13 @@ export async function exportTransactionsCsv(
     row.status,
     row.userId.toString(),
     row.receipt !== null ? 'sim' : 'nao',
+    row.source ?? '',
+    row.recipient ?? '',
   ]);
   const csvLines = [
     header.map(csvField),
     ...lines.map((line) =>
-      line.map((value, index) =>
-        index === 2 || index === 4 ? csvTextField(value) : csvField(value),
-      ),
+      line.map((value, index) => (TEXT_COLUMNS.has(index) ? csvTextField(value) : csvField(value))),
     ),
   ];
   return `\uFEFF${csvLines.map((line) => line.join(';')).join('\r\n')}\r\n`;

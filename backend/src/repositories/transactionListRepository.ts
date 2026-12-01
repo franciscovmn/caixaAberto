@@ -24,6 +24,8 @@ export interface TransactionListRecord {
   amount: Prisma.Decimal;
   type: string;
   status: string;
+  source: string | null;
+  recipient: string | null;
   category: { id: bigint; name: string };
   receipt: { id: bigint } | null;
 }
@@ -44,6 +46,8 @@ const transactionListSelection = {
   amount: true,
   type: true,
   status: true,
+  source: true,
+  recipient: true,
   category: {
     select: {
       id: true,

@@ -685,8 +685,8 @@ Sucesso `200` com `Content-Type: text/csv; charset=utf-8` e
 `Content-Disposition: attachment; filename="lancamentos.csv"`:
 
 ```text
-"id";"data";"descricao";"categoria_id";"categoria";"valor";"tipo";"status";"usuario_id";"possui_comprovante"
-"30";"2026-09-02";"Compra de material";"10";"Material";"50.00";"SAIDA";"ATIVO";"4";"nao"
+"id";"data";"descricao";"categoria_id";"categoria";"valor";"tipo";"status";"usuario_id";"possui_comprovante";"origem";"destinatario"
+"30";"2026-09-02";"Compra de material";"10";"Material";"50.00";"SAIDA";"ATIVO";"4";"nao";"";"Papelaria Central"
 ```
 
 Formato do arquivo:
@@ -696,8 +696,9 @@ Formato do arquivo:
 - todos os campos entre aspas, com aspas internas duplicadas;
 - valor com ponto decimal e duas casas;
 - lançamentos estornados também saem, identificados pela coluna `status`;
-- `descricao` e `categoria` que comecem com `=`, `+`, `-` ou `@` recebem um `'` na frente, para a
-  planilha não tratar o texto como fórmula.
+- `origem` e `destinatario` saem vazios quando o lançamento não os informa;
+- `descricao`, `categoria`, `origem` e `destinatario` que comecem com `=`, `+`, `-` ou `@` recebem um
+  `'` na frente, para a planilha não tratar o texto como fórmula.
 
 Um período sem lançamentos devolve só o cabeçalho.
 
