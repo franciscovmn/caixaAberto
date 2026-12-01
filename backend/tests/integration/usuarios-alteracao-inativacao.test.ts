@@ -3,7 +3,13 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { prisma } from '../../src/database/client.js';
-import { createMembership, createOrganization, createUser } from '../factories/index.js';
+import {
+  createCategory,
+  createMembership,
+  createOrganization,
+  createTransaction,
+  createUser,
+} from '../factories/index.js';
 import { createAuthorizationHeader } from '../helpers/auth.js';
 
 async function setup() {
@@ -124,5 +130,48 @@ describe('alteração e inativação de usuários', () => {
       erro: 'Os dados da conta de quem participa de outra organização só podem ser alterados pelo próprio usuário',
     });
     expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).active).toBe(true);
+  });
+});
+
+describe('alterar usuário (US04, BDD)', () => {
+  it('Cenário 1 - alterar nome e e-mail mantém o histórico de lançamentos vinculado a Maria', async () => {
+    // Dado que existe o usuário Maria, com lançamentos registrados
+    const ctx = await setup();
+    const maria = await createUser({ name: 'Maria', email: 'maria@example.test' });
+    await createMembership({
+      userId: maria.id,
+      organizationId: ctx.organization.id,
+      role: 'TESOUREIRO',
+    });
+    const categoria = await createCategory({
+      organizationId: ctx.organization.id,
+      type: 'ENTRADA',
+    });
+    const lancamento = await createTransaction({
+      organizationId: ctx.organization.id,
+      userId: maria.id,
+      categoryId: categoria.id,
+    });
+
+    // Quando o administrador altera seu nome e e-mail para um e-mail não utilizado
+    const response = await request(createApp())
+      .put(`/users/${maria.id}`)
+      .set('Authorization', ctx.authorization)
+      .send({ name: 'Maria Souza', email: 'maria.souza@example.test' });
+
+    // Então os dados são atualizados e a identidade é a mesma, sem novo cadastro
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: maria.id.toString(),
+      name: 'Maria Souza',
+      email: 'maria.souza@example.test',
+    });
+    const gravado = await prisma.user.findUniqueOrThrow({ where: { id: maria.id } });
+    expect(gravado).toMatchObject({ name: 'Maria Souza', email: 'maria.souza@example.test' });
+    expect(await prisma.user.count({ where: { email: 'maria@example.test' } })).toBe(0);
+
+    // E o histórico de lançamentos permanece vinculado a Maria
+    const historico = await prisma.transaction.findUniqueOrThrow({ where: { id: lancamento.id } });
+    expect(historico.userId).toBe(maria.id);
   });
 });
