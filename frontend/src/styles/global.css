@@ -1021,6 +1021,13 @@ td[data-coluna='acao'] {
   white-space: nowrap;
 }
 
+/* A confirmacao aberta na celula de acoes herdava o nowrap: a pergunta virava uma linha so e a
+   tabela passava da largura do contorno, cortando o texto e os botoes. Aqui o texto quebra. */
+td[data-coluna='acao'] .confirmacao {
+  white-space: normal;
+  min-width: 30ch;
+}
+
 /* Na lista de categorias a descricao vai embaixo do nome, sem coluna propria. */
 .categoria__descricao {
   display: block;
